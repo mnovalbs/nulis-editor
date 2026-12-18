@@ -1,0 +1,1343 @@
+/*
+ * Theme the editor by overriding these variables on .nulis (or a parent class).
+ * .nulis-content also works on its own, to style saved HTML the same way on
+ * your public pages.
+ */
+.nulis,
+.nulis-content {
+  --nulis-bg: #ffffff;
+  --nulis-surface: #f5f7fc;
+  --nulis-text: #161b30;
+  --nulis-muted: #565e78;
+  --nulis-border: #d8ddea;
+  --nulis-accent: #2340c4;
+  --nulis-accent-soft: #e3e9fc;
+  --nulis-on-accent: #ffffff;
+  --nulis-selection: #cbd6fb;
+  --nulis-danger: #b81f3a;
+  --nulis-danger-soft: #fdebee;
+  --nulis-shadow: 0 12px 32px rgb(22 27 48 / 0.16), 0 2px 6px rgb(22 27 48 / 0.08);
+  --nulis-radius: 14px;
+  --nulis-font: inherit;
+  --nulis-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.nulis[data-theme='dark'],
+.nulis[data-theme='dark'] .nulis-content {
+  --nulis-bg: #171b2b;
+  --nulis-surface: #1e2337;
+  --nulis-text: #e8ebf6;
+  --nulis-muted: #a5adc8;
+  --nulis-border: #343b55;
+  --nulis-accent: #a6b6ff;
+  --nulis-accent-soft: #2c3768;
+  --nulis-on-accent: #131a3a;
+  --nulis-selection: #3a4a8f;
+  --nulis-danger: #ff9fae;
+  --nulis-danger-soft: #47202c;
+  --nulis-shadow: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nulis[data-theme='auto'],
+  .nulis[data-theme='auto'] .nulis-content {
+    --nulis-bg: #171b2b;
+    --nulis-surface: #1e2337;
+    --nulis-text: #e8ebf6;
+    --nulis-muted: #a5adc8;
+    --nulis-border: #343b55;
+    --nulis-accent: #a6b6ff;
+    --nulis-accent-soft: #2c3768;
+    --nulis-on-accent: #131a3a;
+    --nulis-selection: #3a4a8f;
+    --nulis-danger: #ff9fae;
+    --nulis-danger-soft: #47202c;
+    --nulis-shadow: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Frame ---------- */
+
+.nulis {
+  position: relative;
+  border: 1px solid var(--nulis-border);
+  border-radius: var(--nulis-radius);
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  font-family: var(--nulis-font);
+  text-align: start;
+}
+
+.nulis *,
+.nulis *::before,
+.nulis *::after {
+  box-sizing: border-box;
+}
+
+.nulis:focus-within:not([data-readonly]) {
+  border-color: var(--nulis-accent);
+}
+
+.nulis button {
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nulis [aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.nulis :is(button, input, a):focus-visible {
+  outline: 2px solid var(--nulis-accent);
+  outline-offset: 2px;
+}
+
+.nulis-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--nulis-border);
+  border-radius: calc(var(--nulis-radius) - 1px) calc(var(--nulis-radius) - 1px) 0 0;
+  background: var(--nulis-surface);
+}
+
+.nulis-bottom {
+  position: sticky;
+  bottom: var(--nulis-keyboard, 0px);
+  z-index: 2;
+  border-radius: 0 0 calc(var(--nulis-radius) - 1px) calc(var(--nulis-radius) - 1px);
+  background: var(--nulis-surface);
+}
+
+/* ---------- Toolbar ---------- */
+
+.nulis-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 11px;
+  padding: 7px 8px;
+}
+
+.nulis-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nulis-group[data-end] {
+  margin-inline-start: auto;
+}
+
+.nulis-group + .nulis-group:not([data-end])::before {
+  position: absolute;
+  inset-inline-start: -6px;
+  width: 1px;
+  height: 20px;
+  background: var(--nulis-border);
+  content: '';
+}
+
+.nulis-toolbar[data-wrapped] .nulis-group::before {
+  display: none;
+}
+
+.nulis-item {
+  position: relative;
+}
+
+.nulis-button {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nulis-text);
+}
+
+.nulis-button[aria-pressed='true'] {
+  background: var(--nulis-accent-soft);
+  color: var(--nulis-accent);
+}
+
+.nulis-button[aria-expanded='true'] {
+  background: var(--nulis-accent);
+  color: var(--nulis-on-accent);
+}
+
+.nulis-custom-icon {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.nulis-custom-icon > * {
+  width: 100%;
+  height: 100%;
+}
+
+.nulis-insert-icon .nulis-custom-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.nulis-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 118px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--nulis-border);
+  border-radius: 8px;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nulis-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nulis-select svg {
+  flex: none;
+}
+
+.nulis-select[aria-expanded='true'] {
+  border-color: var(--nulis-accent);
+}
+
+@media (hover: hover) {
+  .nulis-button:not([aria-disabled='true'], [aria-pressed='true'], [aria-expanded='true']):hover {
+    background: var(--nulis-border);
+  }
+
+  .nulis-select:not([aria-disabled='true']):hover {
+    border-color: var(--nulis-muted);
+  }
+}
+
+.nulis-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: var(--nulis-text);
+  color: var(--nulis-bg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.nulis-tip > span {
+  opacity: 0.72;
+}
+
+.nulis-group:first-child .nulis-tip {
+  left: 0;
+  transform: none;
+}
+
+.nulis-group[data-end] .nulis-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .nulis-button:is(:hover, :focus-visible):not([aria-expanded='true']) > .nulis-tip {
+    visibility: visible;
+    transition: visibility 0s 0.45s;
+  }
+}
+
+/* ---------- Panels ---------- */
+
+.nulis-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 5;
+  border: 1px solid var(--nulis-border);
+  border-radius: 14px;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  box-shadow: var(--nulis-shadow);
+}
+
+.nulis-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 220px;
+  padding: 7px;
+}
+
+.nulis-menu > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nulis-text);
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: start;
+}
+
+.nulis-menu > button:not([data-block='p'], [data-block='code']) { font-weight: 700; }
+.nulis-menu > [data-block='h1'] { font-size: 28px; }
+.nulis-menu > [data-block='h2'] { font-size: 23px; }
+.nulis-menu > [data-block='h3'] { font-size: 19px; }
+.nulis .nulis-menu > [data-block='code'] { font-family: var(--nulis-mono); font-size: 15px; }
+
+.nulis-menu > [aria-checked='true'] {
+  background: var(--nulis-accent-soft);
+  color: var(--nulis-accent);
+}
+
+.nulis-menu > button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .nulis-menu > button:not([aria-checked='true']):hover {
+    background: var(--nulis-surface);
+  }
+}
+
+.nulis-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 360px;
+  max-width: calc(100vw - 48px);
+  padding: 18px;
+}
+
+.nulis-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nulis-field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nulis-input {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--nulis-border);
+  border-radius: 8px;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.nulis-input::placeholder {
+  color: var(--nulis-muted);
+  opacity: 1;
+}
+
+.nulis .nulis-input:focus {
+  border-color: var(--nulis-accent);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--nulis-accent-soft);
+}
+
+.nulis .nulis-input[aria-invalid='true'] {
+  border-color: var(--nulis-danger);
+  box-shadow: 0 0 0 3px var(--nulis-danger-soft);
+}
+
+.nulis-error,
+.nulis-hint {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: var(--nulis-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.nulis-error {
+  color: var(--nulis-danger);
+}
+
+.nulis-error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.nulis-form-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.nulis-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--nulis-border);
+  border-radius: 8px;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nulis-action[data-small] {
+  height: 34px;
+  padding: 0 11px;
+}
+
+.nulis-action[data-wide] {
+  flex: 1;
+}
+
+.nulis-action[data-primary] {
+  border-color: var(--nulis-accent);
+  background: var(--nulis-accent);
+  color: var(--nulis-on-accent);
+}
+
+.nulis-action[data-danger] {
+  color: var(--nulis-danger);
+}
+
+.nulis-action[aria-pressed='true'] {
+  border-color: var(--nulis-accent-soft);
+  background: var(--nulis-accent-soft);
+  color: var(--nulis-accent);
+}
+
+@media (hover: hover) {
+  .nulis-action:not([aria-disabled='true'], [data-primary], [aria-pressed='true']):hover,
+  .nulis-square:hover {
+    border-color: var(--nulis-muted);
+  }
+}
+
+.nulis-choose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 22px 16px;
+  border: 1.5px dashed var(--nulis-accent);
+  border-radius: 10px;
+  background: var(--nulis-accent-soft);
+  color: var(--nulis-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.nulis-choose-hint {
+  color: var(--nulis-text);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.nulis-table-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.nulis-cells {
+  display: grid;
+  grid-template-columns: repeat(6, 30px);
+  justify-content: center;
+  gap: 5px;
+}
+
+.nulis-cells > button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--nulis-border);
+  border-radius: 5px;
+  background: var(--nulis-bg);
+}
+
+.nulis-cells > [data-on] {
+  border-color: var(--nulis-accent);
+  background: var(--nulis-accent-soft);
+}
+
+/* ---------- Strip ---------- */
+
+.nulis-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 7px 10px 7px 16px;
+  border-top: 1px solid var(--nulis-border);
+  color: var(--nulis-muted);
+  font-size: 14px;
+}
+
+.nulis-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.nulis-strip-icon {
+  flex: none;
+}
+
+.nulis-strip-url {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nulis-text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nulis-strip[data-kind='link'] {
+  flex-wrap: nowrap;
+}
+
+.nulis-spacer {
+  flex: 1;
+}
+
+.nulis-strip label,
+.nulis-strip-group > span {
+  color: var(--nulis-text);
+  font-weight: 600;
+}
+
+.nulis-strip .nulis-input {
+  flex: 0 1 330px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.nulis-strip-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 12px;
+  margin-inline-end: 4px;
+  border-inline-end: 1px solid var(--nulis-border);
+}
+
+.nulis-strip-group > span {
+  margin-inline-end: 4px;
+}
+
+.nulis-square {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--nulis-border);
+  border-radius: 8px;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+}
+
+.nulis-square[data-bare] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.nulis-square[data-danger] {
+  color: var(--nulis-danger);
+}
+
+.nulis-strip[data-kind='warning'] {
+  color: var(--nulis-danger);
+  font-weight: 600;
+}
+
+/* ---------- Writing area ---------- */
+
+.nulis-body,
+.nulis-mount {
+  position: relative;
+}
+
+.nulis-body[hidden] {
+  display: none;
+}
+
+.nulis .nulis-content {
+  min-height: var(--nulis-min-height, 240px);
+  padding: 26px 30px 30px;
+  border-radius: inherit;
+  outline: none;
+}
+
+.nulis-source {
+  position: relative;
+  min-height: max(var(--nulis-min-height, 240px), 320px);
+  padding: 16px 0;
+  font: 14px/2 var(--nulis-mono);
+  tab-size: 2;
+}
+
+.nulis-source-lines {
+  counter-reset: line;
+  color: transparent;
+}
+
+.nulis-source-lines > div {
+  position: relative;
+  padding: 0 22px 0 66px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.nulis-source-lines > div::before {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 48px;
+  color: var(--nulis-muted);
+  content: counter(line);
+  counter-increment: line;
+  text-align: end;
+}
+
+.nulis-source-lines > [data-flagged] {
+  background: var(--nulis-danger-soft);
+}
+
+.nulis-source-lines > [data-flagged]::before {
+  color: var(--nulis-danger);
+}
+
+.nulis-source > textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 16px 22px 16px 66px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: var(--nulis-text);
+  font: inherit;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  resize: none;
+  white-space: pre-wrap;
+}
+
+/* ---------- Content, in the editor and on your pages ---------- */
+
+.nulis-content {
+  color: var(--nulis-text);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.nulis-content > * {
+  margin: 0;
+}
+
+.nulis-content > * + * {
+  margin-top: 0.85em;
+}
+
+.nulis-content :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.nulis-content > * + :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 1.3em;
+}
+
+.nulis-content h1 { font-size: 1.94em; }
+.nulis-content h2 { font-size: 1.56em; }
+.nulis-content h3 { font-size: 1.19em; }
+.nulis-content :is(h4, h5, h6) { font-size: 1em; }
+
+.nulis-content a {
+  color: var(--nulis-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.nulis-content ul { list-style: disc; }
+.nulis-content ol { list-style: decimal; }
+
+.nulis-content :is(ul, ol) {
+  padding-inline-start: 1.6em;
+}
+
+.nulis-content li :is(p, ul, ol) {
+  margin: 0.2em 0 0;
+}
+
+.nulis-content blockquote {
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--nulis-accent);
+  color: var(--nulis-muted);
+}
+
+.nulis-content blockquote p {
+  margin: 0;
+}
+
+.nulis-content blockquote p + p {
+  margin-top: 0.6em;
+}
+
+.nulis-content code {
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--nulis-border);
+  border-radius: 5px;
+  background: var(--nulis-surface);
+  font-family: var(--nulis-mono);
+  font-size: 0.9em;
+}
+
+.nulis-content pre {
+  padding: 16px 18px;
+  border: 1px solid var(--nulis-border);
+  border-radius: 10px;
+  background: var(--nulis-surface);
+  line-height: 1.75;
+  overflow-x: auto;
+}
+
+.nulis-content pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.nulis-content hr {
+  border: 0;
+  border-top: 1px solid var(--nulis-border);
+}
+
+.nulis-content > * + hr,
+.nulis-content > hr + * {
+  margin-top: 1.5em;
+}
+
+.nulis-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  vertical-align: bottom;
+}
+
+.nulis-content .tableWrapper {
+  overflow-x: auto;
+}
+
+.nulis-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.nulis-content :is(th, td) {
+  position: relative;
+  padding: 10px 14px;
+  border: 1px solid var(--nulis-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.nulis-content th {
+  background: var(--nulis-surface);
+  font-weight: 700;
+}
+
+.nulis-content :is(th, td) p {
+  margin: 0;
+}
+
+/* ---------- Editing aids ---------- */
+
+.nulis [data-resize-container] {
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.nulis p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: var(--nulis-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.nulis .nulis-content ::selection {
+  background: var(--nulis-selection);
+}
+
+.nulis .nulis-selection {
+  background: var(--nulis-selection);
+}
+
+.nulis .selectedCell {
+  background: var(--nulis-selection);
+}
+
+/* Room for the + bar, so it never covers the next line. */
+.nulis .tableWrapper {
+  padding-bottom: 2px;
+  margin-bottom: 30px;
+}
+
+.nulis .column-resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2px;
+  width: 4px;
+  background: var(--nulis-accent);
+  pointer-events: none;
+}
+
+.nulis .resize-cursor {
+  cursor: col-resize;
+}
+
+.nulis .ProseMirror-selectednode img,
+.nulis img.ProseMirror-selectednode,
+.nulis hr.ProseMirror-selectednode {
+  outline: 2px solid var(--nulis-accent);
+  outline-offset: 3px;
+}
+
+.nulis [data-resize-handle] {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--nulis-bg);
+  border-radius: 50%;
+  background: var(--nulis-accent);
+  opacity: 0;
+}
+
+.nulis .ProseMirror-selectednode [data-resize-handle],
+.nulis [data-resize-state='true'] [data-resize-handle] {
+  opacity: 1;
+}
+
+.nulis-anchors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.nulis-size {
+  position: absolute;
+  padding: 4px 9px;
+  margin: -10px 0 0 -10px;
+  border-radius: 6px;
+  background: rgb(22 27 48 / 0.92);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate(-100%, -100%);
+}
+
+.nulis .nulis-extend {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--nulis-accent-soft);
+  color: var(--nulis-accent);
+  pointer-events: auto;
+}
+
+.nulis-dropcursor {
+  border-radius: 2px;
+  background: var(--nulis-accent);
+}
+
+/* A dragged file has its own line. Both at once would point at two places. */
+.nulis:has([data-file-drag]) .nulis-dropcursor {
+  display: none;
+}
+
+.nulis-drop {
+  position: absolute;
+  inset-inline: 30px;
+  z-index: 2;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--nulis-accent);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.nulis-drop-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--nulis-accent);
+  color: var(--nulis-on-accent);
+  box-shadow: var(--nulis-shadow);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Uploads ---------- */
+
+.nulis-upload {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 14px;
+  margin: 10px 0;
+  border: 1px solid var(--nulis-border);
+  border-radius: 10px;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: start;
+  user-select: none;
+}
+
+.nulis-upload[data-failed] {
+  border-color: var(--nulis-danger);
+  background: var(--nulis-danger-soft);
+}
+
+.nulis-upload-thumb {
+  flex: none;
+  width: 72px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--nulis-surface);
+}
+
+.nulis .nulis-upload-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+}
+
+.nulis-upload-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nulis-upload-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nulis-upload-bar {
+  position: relative;
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--nulis-accent-soft);
+}
+
+.nulis-upload-fill {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--nulis-accent);
+}
+
+.nulis-upload-bar[data-measured] .nulis-upload-fill {
+  transition: width 0.2s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nulis-upload-bar:not([data-measured]) .nulis-upload-fill {
+    animation: nulis-slide 1.3s ease-in-out infinite;
+  }
+}
+
+@keyframes nulis-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(290%); }
+}
+
+.nulis-upload-error {
+  color: var(--nulis-danger);
+  font-weight: 600;
+}
+
+.nulis-upload-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.nulis-upload-close {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* ---------- Phones ---------- */
+
+.nulis-dock {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-top: 1px solid var(--nulis-border);
+}
+
+.nulis-dock .nulis-button {
+  width: 44px;
+  height: 44px;
+  flex: 0 1 44px;
+  border-radius: 11px;
+}
+
+.nulis-aa {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.nulis[data-compact] .nulis-content {
+  padding: 20px 18px 24px;
+}
+
+.nulis[data-compact] .nulis-drop {
+  inset-inline: 18px;
+}
+
+.nulis[data-compact] .nulis-extend {
+  display: none;
+}
+
+.nulis[data-compact] .tableWrapper {
+  margin-bottom: 0;
+}
+
+.nulis[data-compact] .nulis-strip {
+  flex-wrap: nowrap;
+  padding: 8px 12px;
+}
+
+.nulis[data-compact] .nulis-strip .nulis-input {
+  flex: 1;
+  height: 44px;
+  font-size: 16px;
+}
+
+.nulis[data-compact] .nulis-strip :is(.nulis-action, .nulis-square) {
+  height: 44px;
+  min-width: 44px;
+}
+
+.nulis[data-compact] .nulis-strip[data-kind='image'] .nulis-spacer {
+  display: none;
+}
+
+.nulis[data-compact] .nulis-strip-url {
+  flex: 1;
+}
+
+.nulis[data-compact] .nulis-strip[data-kind='table'] {
+  gap: 0;
+  padding-inline: 4px;
+}
+
+.nulis-stacked {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nulis-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nulis-stacked[aria-pressed='true'] {
+  color: var(--nulis-accent);
+}
+
+.nulis-stacked[data-danger] {
+  color: var(--nulis-danger);
+}
+
+.nulis[data-compact] .nulis-source {
+  font-size: 16px;
+}
+
+.nulis[data-compact] .nulis-source-lines > div {
+  padding-inline: 44px 16px;
+}
+
+.nulis[data-compact] .nulis-source-lines > div::before {
+  width: 32px;
+  font-size: 13px;
+}
+
+.nulis[data-compact] .nulis-source > textarea {
+  padding-inline: 44px 16px;
+}
+
+.nulis-sheet {
+  inset: auto 0 var(--nulis-keyboard, 0px);
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - var(--nulis-keyboard, 0px) - 24px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--nulis-bg);
+  color: var(--nulis-text);
+  overscroll-behavior: contain;
+}
+
+.nulis-sheet::backdrop {
+  background: rgb(14 17 29 / 0.44);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nulis-sheet[open] {
+    animation: nulis-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes nulis-rise {
+  from { transform: translateY(40%); opacity: 0; }
+}
+
+.nulis-sheet-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.nulis-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline-end: -10px;
+}
+
+.nulis-sheet-title {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.nulis-sheet-head .nulis-button {
+  width: 44px;
+  height: 44px;
+}
+
+.nulis-sheet .nulis-form {
+  width: auto;
+  max-width: none;
+  padding: 0;
+}
+
+.nulis-sheet .nulis-input,
+.nulis-sheet .nulis-action {
+  height: 50px;
+  font-size: 16px;
+}
+
+.nulis-sheet .nulis-form-buttons > * {
+  flex: 1;
+}
+
+.nulis-sheet :is([data-cancel], .nulis-choose-hint) {
+  display: none;
+}
+
+.nulis-sheet .nulis-menu {
+  width: auto;
+  padding: 0;
+}
+
+.nulis-format {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nulis-format-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nulis-format-row[data-columns='1'] { grid-template-columns: minmax(0, 1fr); }
+.nulis-format-row[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nulis-format-row[data-columns='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nulis-format-row[data-columns='5'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.nulis-format-row > button {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--nulis-surface);
+  color: var(--nulis-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nulis-format-row > [aria-pressed='true'] {
+  background: var(--nulis-accent);
+  color: var(--nulis-on-accent);
+}
+
+.nulis-insert {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nulis-insert > button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 62px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--nulis-text);
+  text-align: start;
+}
+
+.nulis-insert-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: var(--nulis-accent-soft);
+  color: var(--nulis-accent);
+}
+
+.nulis-insert-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nulis-insert-hint {
+  color: var(--nulis-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+@media (pointer: coarse) {
+  .nulis-toolbar :is(.nulis-button, .nulis-select) {
+    height: 44px;
+  }
+
+  .nulis-toolbar .nulis-button {
+    width: 40px;
+  }
+
+  /* Below 16px, iOS Safari zooms the page when a field gets focus. */
+  .nulis .nulis-input,
+  .nulis-source {
+    font-size: 16px;
+  }
+}
